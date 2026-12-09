@@ -312,7 +312,7 @@ export const PATTERNS = {
   },
 };
 
-// The three bots from the video, with their known rules.
+// Three well-known example bots, with their known rules.
 export const KINGS = [
   { name: 'coinman2', source: 'polymarket', wallet: '0x55be7aa03ecfbe37aa5460db791205f7ac9ddca3', status: 'Still trading', pattern: 'option' },
   { name: 'gabagool22', source: 'polymarket', wallet: '0xb27bc932bf8110d8f78e55da7d5f0497a18b5b82', status: 'Stopped 21 Feb 2026', pattern: 'pair' },
