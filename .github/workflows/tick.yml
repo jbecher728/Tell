@@ -5,6 +5,9 @@ name: Tick
 on:
   schedule:
     - cron: '*/5 * * * *'
+  push:
+    branches: [main]
+    paths: ['engine/**', 'docs/lib/**', '.github/workflows/tick.yml']
   workflow_dispatch:
     inputs:
       force:
@@ -39,7 +42,7 @@ jobs:
           node-version: 20
 
       - name: Run
-        run: node engine/run.js --data data ${{ inputs.force && '--force' || '' }}
+        run: node engine/run.js --data data ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }}
 
       - name: Save data
         run: |

@@ -38,7 +38,12 @@ $('#kings').addEventListener('click', (e) => {
   if (b) openKing(KINGS.find((k) => k.name === b.dataset.king));
 });
 
-$('#xray-form').addEventListener('submit', (e) => { e.preventDefault(); runXray($('#xray-input').value); });
+$('#xray-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = $('#xray-input').value.trim().replace(/^@/, '').toLowerCase();
+  const king = source === 'polymarket' && KINGS.find((k) => k.name.toLowerCase() === q || k.wallet === q);
+  if (king) openKing(king); else runXray($('#xray-input').value);
+});
 
 async function openKing(k) {
   $('#xray-input').value = k.name;
@@ -58,16 +63,20 @@ async function runXray(input, king) {
   const q = String(input || '').trim();
   if (!q) return;
   const out = $('#xray-out');
+  let step = 'reach the data source';
   try {
     if (source === 'hyperliquid') {
+      step = 'read Hyperliquid';
       if (!isAddress(q)) throw new Error('Hyperliquid needs a 0x wallet address.');
       out.innerHTML = loading('Reading Hyperliquid fills…');
       const h = await hyperliquidHistory(q, { onProgress: (n) => setLoading(`Read ${n.toLocaleString()} fills…`) });
       if (!h.fills.length) throw new Error('No trades found for that wallet.');
       out.innerHTML = renderReport(xrayHyperliquid(h), { title: short(q), sub: 'Hyperliquid · live' });
     } else {
+      step = 'look up that username on Polymarket';
       out.innerHTML = loading('Finding wallet…');
       const { wallet, name } = await polymarketResolve(q);
+      step = 'read Polymarket trades';
       setLoading('Reading public trades…');
       const h = await polymarketHistory(wallet, { max: 5000, onProgress: (n) => setLoading(`Read ${n.toLocaleString()} actions…`) });
       if (!h.activity.length) throw new Error('No trades found for that wallet.');
@@ -75,7 +84,7 @@ async function runXray(input, king) {
     }
   } catch (e) {
     const cors = /Failed to fetch|NetworkError|Load failed/i.test(e.message);
-    out.innerHTML = `<div class="card"><b>Couldn't X-Ray that.</b><p class="muted">${esc(cors ? 'The data source refused the request from this browser. Try again in a minute.' : e.message)}</p></div>`;
+    out.innerHTML = `<div class="card"><b>Couldn't X-Ray that.</b><p class="muted">${esc(cors ? `Couldn't ${step}: the source blocked this browser. The three preset bots still work; live lookups for other wallets are being moved to the server.` : e.message)}</p></div>`;
   }
 }
 

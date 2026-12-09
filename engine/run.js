@@ -47,5 +47,23 @@ for (const k of KINGS) {
   }
 }
 
+// 3. which sources let a browser (GitHub Pages origin) read them?
+const ORIGIN = 'https://jbecher728.github.io';
+const probes = [
+  ['polymarket-search', 'GET', 'https://gamma-api.polymarket.com/public-search?q=coinman2&search_profiles=true'],
+  ['polymarket-activity', 'GET', 'https://data-api.polymarket.com/activity?user=0x55be7aa03ecfbe37aa5460db791205f7ac9ddca3&limit=1'],
+  ['polymarket-trades', 'GET', 'https://data-api.polymarket.com/trades?user=0x55be7aa03ecfbe37aa5460db791205f7ac9ddca3&limit=1'],
+  ['hyperliquid', 'OPTIONS', 'https://api.hyperliquid.xyz/info'],
+];
+status.cors = {};
+for (const [name, method, url] of probes) {
+  try {
+    const headers = { origin: ORIGIN };
+    if (method === 'OPTIONS') { headers['access-control-request-method'] = 'POST'; headers['access-control-request-headers'] = 'content-type'; }
+    const r = await fetch(url, { method, headers });
+    status.cors[name] = { status: r.status, allowOrigin: r.headers.get('access-control-allow-origin') };
+  } catch (e) { status.cors[name] = { error: e.message }; }
+}
+
 writeJson(path.join(dataDir, 'status.json'), status);
 console.log(JSON.stringify(status, null, 2));
