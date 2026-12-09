@@ -76,3 +76,16 @@ summary { cursor: pointer; font-weight: 600; }
 .tab-btn { flex: 1; background: none; border: 0; color: var(--muted); font: 11.5px var(--sans); padding: 9px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .tab-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab-btn.active { color: var(--accent); }
+
+.chip-h { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 0; }
+.chip .tagb { font-size: 10.5px; font-weight: 700; color: var(--accent); margin-left: 5px; }
+.chip .up { color: var(--good); margin-left: 5px; font-family: var(--mono); font-size: 12px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.calc-grid label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.calc-out { margin-top: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+.calc-out b { font-family: var(--mono); color: var(--text); }
+.pb ol { margin-top: 4px; } .pb ul { padding-left: 20px; margin: 4px 0; }
+.pb .lbl { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 10px; }
+.calc-grid input { width: 100%; }
+#leaders .chips { display: grid; grid-template-columns: 1fr 1fr; }
+#leaders .chip { text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 7px 10px; }

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { tick, newState, equity } from './strategy.js';
 import { polymarketHistory } from '../docs/lib/sources.js';
 import { xrayPolymarket, KINGS } from '../docs/lib/xray.js';
+import { polymarketLeaders, hyperliquidLeaders } from './leaders.js';
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : dflt; };
 const dataDir = path.resolve(arg('--data', 'data'));
@@ -47,7 +48,19 @@ for (const k of KINGS) {
   }
 }
 
-// 3. which sources let a browser (GitHub Pages origin) read them?
+// 3. top bots this month, hourly
+const leadersFile = path.join(dataDir, 'leaders.json');
+const leaders = readJson(leadersFile, { polymarket: [], hyperliquid: [] });
+if (!leaders.builtAt || now - leaders.builtAt > 55 * 60e3 || process.argv.includes('--force')) {
+  for (const [key, fn] of [['polymarket', polymarketLeaders], ['hyperliquid', hyperliquidLeaders]]) {
+    try { leaders[key] = await fn(); status.steps[`leaders-${key}`] = { ok: true, count: leaders[key].length, bots: leaders[key].filter((r) => r.bot).length }; }
+    catch (e) { status.steps[`leaders-${key}`] = { ok: false, error: e.message }; }
+  }
+  leaders.builtAt = now;
+  writeJson(leadersFile, leaders);
+}
+
+// 4. which sources let a browser (GitHub Pages origin) read them?
 const ORIGIN = 'https://jbecher728.github.io';
 const probes = [
   ['polymarket-search', 'GET', 'https://gamma-api.polymarket.com/public-search?q=coinman2&search_profiles=true'],

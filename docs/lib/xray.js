@@ -318,3 +318,109 @@ export const KINGS = [
   { name: 'gabagool22', source: 'polymarket', wallet: '0xb27bc932bf8110d8f78e55da7d5f0497a18b5b82', status: 'Stopped 21 Feb 2026', pattern: 'pair' },
   { name: '0x8dxd', source: 'polymarket', wallet: '0x63ce342161250d705dc0b16df89036c8e5f9ba9a', status: 'Stopped 25 Mar 2026', pattern: 'speed' },
 ];
+
+// ---------- "Use it yourself" playbooks ----------
+// Plain-language steps for running each strategy type yourself, US-legal venues only.
+// Every playbook starts on paper: the point is to prove the edge before money goes in.
+
+const PAPER_FIRST = 'Paper trade it for at least 4 weeks and 50+ trades first. Only go live if paper results beat fees.';
+const SIZE_RULE = 'Never risk more than 1–2% of the money you set aside on one trade, and set a monthly loss limit where you stop for the month.';
+
+export const PLAYBOOKS = {
+  option: {
+    verdict: 'Doable by hand or with Tell. The most realistic of all of these for a regular person.',
+    where: 'Kalshi (legal in the US). Bitcoin and Ether price-level markets.',
+    steps: [
+      'Open a Kalshi account and fund it with only what you could lose without it hurting.',
+      'Find a Bitcoin or Ether "price on [date] at [time]" market with at least 1 hour and under 8 days left.',
+      'Get the fair price for one price level with Tell\'s calculator (Guide tab): current price, the level, hours left, and volatility (Tell\'s Strategy tab shows today\'s).',
+      'Compare with Kalshi\'s ask. Buy only if fair price minus the ask is at least 3¢ after the fee, and the ask is between 20¢ and 95¢.',
+      'Hold to the end. Don\'t sell early, and don\'t add to a position that is going against you.',
+      'Log every trade (price paid, fair price, result). After 50 trades, check: did your 3¢ edges actually win more than they cost?',
+    ],
+    tools: ['Tell\'s fair-price calculator', 'Tell\'s Strategy tab (live edges and volatility)', 'A spreadsheet or notes app for your log'],
+    risks: ['The model can be wrong: when Bitcoin is calm after a wild week, it overestimates moves and "bargains" are fake.', 'Kalshi settles on CF Benchmarks prices, which can differ slightly from Coinbase.', 'Long losing streaks happen. coinman2 had a −$145k day.'],
+  },
+  pair: {
+    verdict: 'Not worth doing by hand. After fees the gap almost never appears, and when it does, bots take it in milliseconds.',
+    where: 'Kalshi 15-minute crypto markets, in theory.',
+    steps: [
+      'Open a Kalshi 15-minute Bitcoin market and note YES ask and NO ask.',
+      'Add both asks plus both fees (about 7% × price × (1 − price) each). If the total is under $1.00, buying both locks in the difference.',
+      'Watch for a few days. You\'ll see the total is almost always $1.01 or more, which is why gabagool22 stopped.',
+    ],
+    tools: ['Kalshi app', 'Calculator'],
+    risks: ['One side fills and the other doesn\'t: you\'re left holding a plain bet.', 'Fees make the edge negative most of the time.'],
+  },
+  speed: {
+    verdict: 'Can\'t be done from home. The whole edge was being faster than everyone else, and the platforms closed the gap.',
+    where: 'None realistic for a regular person.',
+    steps: [
+      'Learn from it instead: it shows that prediction markets used to lag real crypto prices by a second or two.',
+      'If you trade short Kalshi crypto markets at all, never buy right after a big move. Faster traders have already taken that price.',
+    ],
+    tools: [],
+    risks: ['Copying it manually means buying after the price has already moved against you.'],
+  },
+  nearcertain: {
+    verdict: 'Easy to copy, hard to profit from. Small steady wins, then a surprise wipes them out.',
+    where: 'Kalshi, any market priced 95¢+ that is nearly decided.',
+    steps: [
+      'Only buy outcomes that are truly decided except for a formality, never just "very likely".',
+      'Work out the fee first: on a 96¢ contract the fee eats a big share of the 4¢ gain.',
+      'Track your worst loss: one wrong 96¢ bet costs as much as 24 winners earn.',
+    ],
+    tools: ['Kalshi app', 'Your trade log'],
+    risks: ['Rare surprises (rule disputes, late reversals) cost 20–25 wins each.'],
+  },
+  discretionary: {
+    verdict: 'There\'s no rule to copy. Following someone\'s picks late usually does worse than the original.',
+    where: 'Kalshi lists many of the same events.',
+    steps: [
+      'Use the X-Ray to see which kinds of markets this person is good at (sports, politics, crypto).',
+      'If you trade those markets yourself, do your own research. Treat their trades as a hint, not a signal.',
+    ],
+    tools: [],
+    risks: ['You get worse prices than they did, and you don\'t know why they bought.'],
+  },
+  hlmaker: {
+    verdict: 'Not practical for a person. It needs fast servers, rebate tiers and constant inventory management.',
+    where: 'Coinbase Advanced (limit orders) is the closest US option.',
+    steps: [
+      'Understand the idea: earn the gap between buy and sell prices by always having orders on both sides.',
+      'On Coinbase Advanced, "maker" limit orders pay lower fees. That\'s the only part a regular trader can use: place limit orders instead of market orders.',
+    ],
+    tools: ['Coinbase Advanced'],
+    risks: ['When price runs one way, you end up holding the losing side.'],
+  },
+  hlfunding: {
+    verdict: 'The US version (cash-and-carry) is real and fairly low risk, but returns are modest.',
+    where: 'Coinbase (spot) plus CME micro Bitcoin futures through a futures broker.',
+    steps: [
+      'Check whether Bitcoin futures trade above the spot price (the futures "premium").',
+      'If the premium is worth more than fees over the months until expiry, buy spot Bitcoin and short the same amount of micro futures.',
+      'Hold until the futures expire; the premium shrinks to zero and that\'s your profit, whatever Bitcoin does.',
+    ],
+    tools: ['Coinbase', 'A futures broker that offers CME micro Bitcoin (needs futures approval)'],
+    risks: ['Margin calls on the short if Bitcoin spikes, even though the trade is hedged.', 'Returns are often only a few percent a year above cash.'],
+  },
+  hlspeed: {
+    verdict: 'Not something a person can copy.',
+    where: 'None realistic.',
+    steps: ['Use the X-Ray to learn which coins it trades and when, but don\'t try to match its trades by hand.'],
+    tools: [],
+    risks: ['Fees and slippage on every trade.'],
+  },
+  hldirectional: {
+    verdict: 'Copyable in spirit with spot crypto or Kalshi, but you\'re copying a judgment, not a rule.',
+    where: 'Coinbase (spot), or Kalshi price markets for a capped-loss version.',
+    steps: [
+      'Check its open positions in the X-Ray and how long it usually holds.',
+      'If you agree with a position, express it with a small spot buy, or a Kalshi "above $X" contract so your loss is capped at what you paid.',
+      'Skip leverage. The X-Ray\'s deepest drop shows how far even good traders fall.',
+    ],
+    tools: ['Coinbase', 'Kalshi'],
+    risks: ['You enter later and at worse prices.', 'Their leverage and stop levels are invisible to you.'],
+  },
+};
+export const PLAYBOOK_RULES = [PAPER_FIRST, SIZE_RULE];

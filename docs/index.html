@@ -29,7 +29,8 @@
           <input id="xray-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username or 0x wallet">
           <button class="primary" type="submit">X-Ray</button>
         </div>
-        <div id="kings" class="chips"></div>
+        <div id="leaders"></div>
+        <div id="kings-wrap"><div class="chip-h">From the video</div><div id="kings" class="chips"></div></div>
         <p class="hint" id="src-hint">Every Polymarket trade is public. Paste a username (like coinman2) or a wallet.</p>
       </form>
       <div id="xray-out"></div>
@@ -64,6 +65,24 @@
           <div class="king-h"><b>0x8dxd</b><span class="pill bad">Stopped 25 Mar 2026</span></div>
           <p>The speed trade: when Bitcoin moved more than 0.03% in 10 seconds, buy that side before the prediction market caught up. Killed by fees and a steeper fee curve (30 Mar); prices now update in the same second.</p>
         </div>
+      </div>
+      <div class="card" id="calc">
+        <h2>Fair-price calculator</h2>
+        <p class="muted small">For Kalshi "price on [date] at [time]" markets. Gives the fair price of YES on "above" the level.</p>
+        <div class="calc-grid">
+          <label>Current price<input id="c-spot" inputmode="decimal" placeholder="91,250"></label>
+          <label>Price level<input id="c-strike" inputmode="decimal" placeholder="92,000"></label>
+          <label>Hours left<input id="c-hours" inputmode="decimal" placeholder="6"></label>
+          <label>Volatility %<input id="c-vol" inputmode="decimal" placeholder="45"></label>
+          <label>Kalshi YES ask ¢<input id="c-ask" inputmode="decimal" placeholder="38"></label>
+        </div>
+        <div id="c-out" class="calc-out muted">Fill in the boxes.</div>
+        <p class="muted small">Volatility: use the number on the Strategy tab (Tell updates it every 5 minutes).</p>
+      </div>
+      <div class="card">
+        <h2>Use it yourself</h2>
+        <p class="muted small">How each kind of bot strategy could be run by a regular person in the US. Every X-Ray also shows the playbook for that bot.</p>
+        <div id="playbooks"></div>
       </div>
       <div class="card">
         <h2>Converting a bot</h2>

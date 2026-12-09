@@ -1,5 +1,6 @@
 import { polymarketResolve, polymarketHistory, hyperliquidHistory, isAddress } from './lib/sources.js';
-import { xrayPolymarket, xrayHyperliquid, KINGS, PATTERNS } from './lib/xray.js';
+import { xrayPolymarket, xrayHyperliquid, KINGS, PATTERNS, PLAYBOOKS, PLAYBOOK_RULES } from './lib/xray.js';
+import { probAbove, kalshiFee } from './lib/pricing.js';
 
 const DATA = 'https://raw.githubusercontent.com/jbecher728/Tell/data';
 const $ = (s, el = document) => el.querySelector(s);
@@ -29,7 +30,8 @@ document.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click',
   source = b.dataset.src;
   document.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('active', x === b));
   $('#src-hint').textContent = hints[source];
-  $('#kings').style.display = source === 'polymarket' ? '' : 'none';
+  $('#kings-wrap').style.display = source === 'polymarket' ? '' : 'none';
+  renderLeaders();
 }));
 
 $('#kings').innerHTML = KINGS.map((k) => `<button type="button" class="chip" data-king="${k.name}">${esc(k.name)}<small>${esc(k.status)}</small></button>`).join('');
@@ -37,6 +39,32 @@ $('#kings').addEventListener('click', (e) => {
   const b = e.target.closest('[data-king]');
   if (b) openKing(KINGS.find((k) => k.name === b.dataset.king));
 });
+
+// ---------- top bots ----------
+let leaders = null;
+const compact = (v) => (Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : Math.abs(v) >= 1e3 ? `${Math.round(v / 1e3)}k` : Math.round(v));
+async function loadLeaders() {
+  try {
+    const r = await fetch(`${DATA}/leaders.json`, { cache: 'no-cache' });
+    if (r.ok) leaders = await r.json();
+  } catch { /* offline */ }
+  renderLeaders();
+}
+function renderLeaders() {
+  const el = $('#leaders');
+  const list = leaders?.[source] || [];
+  if (!list.length) { el.innerHTML = leaders ? '' : '<div class="chip-h">Top bots this month: loading…</div>'; return; }
+  const bots = list.filter((x) => x.bot).length;
+  el.innerHTML = `<div class="chip-h">${bots === list.length ? 'Top 10 bots' : `Top ${list.length} (${bots} bots)`} this month · updated ${ago(leaders.builtAt)}</div>
+    <div class="chips">${list.map((x, i) => `<button type="button" class="chip" data-wallet="${esc(x.wallet)}">${i + 1}. ${esc(x.name && !/^0x/.test(x.name) ? x.name : short(x.wallet))}<span class="up">${x.pnl >= 0 ? '+' : '−'}$${compact(Math.abs(x.pnl))}</span>${x.bot ? '<span class="tagb">BOT</span>' : ''}</button>`).join('')}</div>`;
+}
+$('#leaders').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-wallet]');
+  if (!b) return;
+  $('#xray-input').value = b.dataset.wallet;
+  runXray(b.dataset.wallet);
+});
+loadLeaders();
 
 $('#xray-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -175,8 +203,46 @@ function renderReport(r, { title, sub, king }) {
     </dl>
     ${r.pattern === 'option' ? `<p><button class="ghost" onclick="document.querySelector('[data-tab=strategy]').click()">See it on paper →</button></p>` : ''}
   </div>
+
+  <div class="card pb">
+    <h3 style="margin-top:0">Use it yourself</h3>
+    ${playbookHtml(r.pattern)}
+  </div>
   <p class="disclaimer">Past results say nothing about what anyone makes next. Educational only.</p>`;
 }
+
+// ---------- playbooks + calculator ----------
+function playbookHtml(pattern) {
+  const pb = PLAYBOOKS[pattern];
+  if (!pb) return '';
+  return `<p><b>${esc(pb.verdict)}</b></p>
+    <div class="lbl">Where</div><p>${esc(pb.where)}</p>
+    <div class="lbl">Steps</div><ol>${pb.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+    ${pb.tools.length ? `<div class="lbl">You'll need</div><ul>${pb.tools.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <div class="lbl">Watch out for</div><ul>${pb.risks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="lbl">Ground rules</div><ul>${PLAYBOOK_RULES.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+$('#playbooks').innerHTML = Object.entries(PLAYBOOKS).map(([k, pb]) => `<details class="pb"><summary>${esc(PATTERNS[k].name)}</summary>${playbookHtml(k)}</details>`).join('');
+
+const numIn = (id) => Number(String($(id).value).replace(/[,$%¢\s]/g, ''));
+function calc() {
+  const spot = numIn('#c-spot'), strike = numIn('#c-strike'), hours = numIn('#c-hours'), vol = numIn('#c-vol') / 100, ask = numIn('#c-ask') / 100;
+  const out = $('#c-out');
+  if (!(spot > 0 && strike > 0 && hours > 0 && vol > 0)) { out.innerHTML = 'Fill in the boxes.'; return; }
+  const fair = probAbove(spot, strike, vol, hours / 8760);
+  let html = `Fair YES price: <b>${cents(fair)}</b> · fair NO: <b>${cents(1 - fair)}</b>`;
+  if (ask > 0 && ask < 1) {
+    const yesEdge = fair - ask - kalshiFee(ask, 1);
+    const noAsk = 1 - ask + 0.01; // rough: NO ask ≈ 1 − YES bid
+    const verdict = ask < 0.2 || ask > 0.95 ? 'Outside the 20–95¢ rule: skip.'
+      : yesEdge >= 0.03 ? `Buy YES: about ${cents(yesEdge)} of edge after the fee.`
+      : (1 - fair) - noAsk - kalshiFee(noAsk, 1) >= 0.03 ? 'YES looks expensive. Check the NO ask: NO may be the cheap side.'
+      : 'No edge: skip.';
+    html += `<br>${verdict}`;
+  }
+  out.innerHTML = html;
+}
+['#c-spot', '#c-strike', '#c-hours', '#c-vol', '#c-ask'].forEach((id) => $(id).addEventListener('input', calc));
 
 // ---------- Strategy ----------
 let strategyLoaded = 0;
