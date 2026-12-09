@@ -61,29 +61,27 @@ function normPmActivity(a) {
   };
 }
 
-async function pmPaged(path, wallet, max, norm, onProgress) {
+async function pmActivityV2(wallet, max, onProgress) {
+  // Data API v2: { data: [...], pagination: { next_cursor } }. Same filters on every page.
   const out = [];
-  const limit = 500;
-  for (let offset = 0; out.length < max; offset += limit) {
-    let page;
-    try {
-      page = asList(await getJson(`${PM_DATA}${path}?user=${wallet}&limit=${limit}&offset=${offset}`));
-    } catch (e) {
-      if (out.length) break; // offset ceiling reached: keep what we have
-      throw e;
-    }
-    out.push(...page.map(norm));
+  let cursor = null;
+  for (let i = 0; i < 20 && out.length < max; i++) {
+    const url = `${PM_DATA}/v2/activity?user=${wallet}&limit=1000${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
+    let j;
+    try { j = await getJson(url); } catch (e) { if (out.length) break; throw e; }
+    const rows = asList(j);
+    out.push(...rows.map(normPmActivity));
     onProgress?.(out.length);
-    if (page.length < limit) break;
+    cursor = j?.pagination?.next_cursor;
+    if (!cursor || !rows.length) break;
   }
   return out;
 }
 
-/** Most recent trades + activity (buys, sells, redeems, merges...) for a wallet. */
+/** Most recent activity (buys, sells, redeems, merges, rebates...) for a wallet. */
 export async function polymarketHistory(wallet, { max = 5000, onProgress } = {}) {
-  const activity = await pmPaged('/activity', wallet, max, normPmActivity, onProgress);
-  let trades = activity.filter((a) => a.type === 'TRADE').map((a) => ({ ...a }));
-  if (!trades.length) trades = await pmPaged('/trades', wallet, max, normPmTrade, onProgress);
+  const activity = await pmActivityV2(wallet, max, onProgress);
+  const trades = activity.filter((a) => a.type === 'TRADE');
   return { trades, activity };
 }
 

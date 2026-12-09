@@ -156,7 +156,7 @@ export function xrayPolymarket({ trades, activity }, now = Date.now()) {
     const usdc = Number.isFinite(a.usdc) ? a.usdc : a.size * a.price;
     let pnl = 0;
     if (a.type === 'TRADE') pnl = a.side === 'BUY' ? -usdc : usdc;
-    else if (['REDEEM', 'MERGE', 'REWARD', 'MAKER_REBATE', 'REBATE'].includes(a.type)) pnl = usdc;
+    else if (['REDEEM', 'MERGE', 'REWARD', 'YIELD', 'MAKER_REBATE', 'TAKER_REBATE', 'REFERRAL_REWARD'].includes(a.type)) pnl = usdc;
     else if (a.type === 'SPLIT') pnl = -usdc;
     return { ts: a.ts, pnl };
   });

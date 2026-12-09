@@ -51,8 +51,7 @@ for (const k of KINGS) {
 const ORIGIN = 'https://jbecher728.github.io';
 const probes = [
   ['polymarket-search', 'GET', 'https://gamma-api.polymarket.com/public-search?q=coinman2&search_profiles=true'],
-  ['polymarket-activity', 'GET', 'https://data-api.polymarket.com/activity?user=0x55be7aa03ecfbe37aa5460db791205f7ac9ddca3&limit=1'],
-  ['polymarket-trades', 'GET', 'https://data-api.polymarket.com/trades?user=0x55be7aa03ecfbe37aa5460db791205f7ac9ddca3&limit=1'],
+  ['polymarket-activity-v2', 'GET', 'https://data-api.polymarket.com/v2/activity?user=0x55be7aa03ecfbe37aa5460db791205f7ac9ddca3&limit=1'],
   ['hyperliquid', 'OPTIONS', 'https://api.hyperliquid.xyz/info'],
 ];
 status.cors = {};
