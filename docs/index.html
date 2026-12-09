@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tell</title>
+  <meta name="description" content="Reads the giveaways of top trading bots on Polymarket and Hyperliquid, and paper trades the strategy that held up on Kalshi.">
+  <meta name="theme-color" content="#0e0f12">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="icon.svg" alt=""><span>Tell</span></div>
+    <div class="tag">Read the bots. Trade on paper.</div>
+  </header>
+
+  <main>
+    <!-- X-RAY -->
+    <section id="tab-xray" class="tab active">
+      <form id="xray-form" class="card">
+        <div class="seg" role="tablist" aria-label="Source">
+          <button type="button" class="seg-btn active" data-src="polymarket">Polymarket</button>
+          <button type="button" class="seg-btn" data-src="hyperliquid">Hyperliquid</button>
+        </div>
+        <div class="row">
+          <input id="xray-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username or 0x wallet">
+          <button class="primary" type="submit">X-Ray</button>
+        </div>
+        <div id="kings" class="chips"></div>
+        <p class="hint" id="src-hint">Every Polymarket trade is public. Paste a username (like coinman2) or a wallet.</p>
+      </form>
+      <div id="xray-out"></div>
+    </section>
+
+    <!-- STRATEGY -->
+    <section id="tab-strategy" class="tab">
+      <div id="strategy-out"><div class="card muted">Loading paper trades…</div></div>
+    </section>
+
+    <!-- GUIDE -->
+    <section id="tab-guide" class="tab">
+      <div class="card">
+        <h2>The three kings</h2>
+        <p class="muted">Rules read from each bot's public trades.</p>
+        <div class="king">
+          <div class="king-h"><b>coinman2</b><span class="pill good">Still trading</span></div>
+          <p>The option-pricing loop. The one Tell paper trades.</p>
+          <ol>
+            <li>Work out the real chance of "above $X by the date" from the live price and how much the coin usually moves.</li>
+            <li>Buy whichever side is priced below that chance.</li>
+            <li>Only buy sides priced 20¢ to 95¢. Its trades under 20¢ lost money.</li>
+            <li>Hold to the end. Never sell.</li>
+          </ol>
+          <p class="muted small">Tell adds: skip when the market's volatility and ours disagree by more than 1.5×. It has bad runs too: a −$145,694 day, and down about $41k since 1 Sep 2026.</p>
+        </div>
+        <div class="king">
+          <div class="king-h"><b>gabagool22</b><span class="pill bad">Stopped 21 Feb 2026</span></div>
+          <p>The pair trade: buy Up and Down together in 15-minute markets whenever the pair costs under $1, collect $1 at the end. Killed by taker fees (5 Jan) and the removed half-second delay (18 Feb).</p>
+        </div>
+        <div class="king">
+          <div class="king-h"><b>0x8dxd</b><span class="pill bad">Stopped 25 Mar 2026</span></div>
+          <p>The speed trade: when Bitcoin moved more than 0.03% in 10 seconds, buy that side before the prediction market caught up. Killed by fees and a steeper fee curve (30 Mar); prices now update in the same second.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Converting a bot</h2>
+        <p>Polymarket's yes/no markets aren't tradable from the US, so every X-Ray ends with <b>Trade it elsewhere</b>: the closest Kalshi version, a broker version, and what gets lost in translation.</p>
+        <p class="muted small">Some strategies don't convert at all. Speed trades need a server next to the exchange; a phone or home computer loses that race.</p>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="tab-about" class="tab">
+      <div class="card">
+        <h2>About Tell</h2>
+        <p>Tell reads the giveaways of top trading bots on Polymarket and Hyperliquid: what they trade, whether it was skill or luck, and whether their edge still works. It then paper trades the strategy that held up on Kalshi.</p>
+        <p>The paper strategy runs every 5 minutes on GitHub's servers, so it keeps going when your phone is off. No logins, no keys, no real money.</p>
+        <h3>Questions</h3>
+        <details><summary>Does Tell place real trades?</summary><p>No. Everything is on paper. Connecting a real Kalshi account would be a separate, deliberate step with a hard spending cap.</p></details>
+        <details><summary>Where does the data come from?</summary><p>Polymarket's and Hyperliquid's public APIs for wallets, Kalshi's public market data, and Coinbase for live Bitcoin and Ether prices (Binance blocks the US).</p></details>
+        <details><summary>Why "approximate profit" on Polymarket?</summary><p>Polymarket shows cash in and out per day (buys, sells, payouts). Positions still open at the end of a day shift some profit to the day they pay out.</p></details>
+        <details><summary>How much history does an X-Ray read?</summary><p>The most recent ~5,000 Polymarket actions or ~10,000 Hyperliquid fills. Busy bots cover only their last few days or weeks.</p></details>
+        <p class="disclaimer">Educational only, not financial advice. Past results of any bot say nothing about what anyone makes next. Nothing here promises a profit.</p>
+        <p><a href="https://jbecher728.github.io/Harbor/" target="_blank" rel="noopener">More apps on Harbor →</a></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="xray"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>X-Ray</button>
+    <button class="tab-btn" data-tab="strategy"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/></svg>Strategy</button>
+    <button class="tab-btn" data-tab="guide"><svg viewBox="0 0 24 24"><path d="M4 5h11a4 4 0 014 4v10H8a4 4 0 01-4-4z"/></svg>Guide</button>
+    <button class="tab-btn" data-tab="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+  </nav>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

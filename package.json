@@ -1,0 +1,12 @@
+{
+  "name": "tell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads the giveaways of top trading bots on Polymarket and Hyperliquid, and paper trades the strategy that held up on Kalshi.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node engine/test.js",
+    "tick": "node engine/run.js --data data"
+  }
+}
